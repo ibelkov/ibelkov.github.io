@@ -373,8 +373,9 @@ function print(a) {
 
 
 async function getJSON() {
-    const response = await fetch("citiesDB.json");
-    const json = await response.json();
+    let DBurl = "./res/citiesDB_sorted.json";
+    let respDB = await fetch(DBurl);
+    const json = await respDB.json();
     console.log(json);
     return json;
 }
@@ -470,10 +471,7 @@ function fastGetCoords(city, country) {
 
 async function init() {
 
-    let DBurl = "https://silverfoxxxy.github.io/vk_fm/res/citiesDB_sorted.json";
-    let respDB = await fetch(DBurl);
-
-    citiesDB = await respDB.json();
+    citiesDB = await getJSON();
     citiesVec = citiesDB.cities;
 
     var mindir = Math.min(window.innerWidth * 0.7, window.innerHeight * 0.9);
