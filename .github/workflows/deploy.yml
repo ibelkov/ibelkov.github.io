@@ -32,7 +32,7 @@ jobs:
   build-run:
     needs: [resolve]
     # полный адрес owner/repo/.github/workflows/file@ref,
-    # НЕ локальный путь ./app1/.github/workflows/...
+    # НЕ локальный путь ./app1/.github/workflows/..
     uses: ibelkov/run/.github/workflows/build.yaml@main
     with:
       ref: ${{ needs.resolve.outputs.run_ref }}
