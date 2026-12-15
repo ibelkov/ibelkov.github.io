@@ -1,0 +1,65 @@
+name: deploy
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  # Достаём SHA, на который сабмодуль закреплён в текущем коммите
+  resolve:
+    runs-on: ubuntu-latest
+    outputs:
+      run_ref: ${{ steps.run.outputs.ref }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: run
+        # git ls-tree показывает gitlink-объект: mode type sha\tpath
+        run: |
+          ref=$(git ls-tree HEAD run | awk '{print $3}')
+          test -n "$ref"
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+
+  # Вызываем reusable workflow сабмодуля на закреплённом SHA
+  build-run:
+    needs: [resolve]
+    # полный адрес owner/repo/.github/workflows/file@ref,
+    # НЕ локальный путь ./app1/.github/workflows/...
+    uses: ibelkov/run/.github/workflows/build.yml@main
+    with:
+      ref: ${{ needs.resolve.outputs.run_ref }}
+
+  # Собираем Pages-артефакт: файлы суперпроекта + собранные сабмодули
+  assemble:
+    needs: [build-run]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        # submodules: recursive НЕ включаем — run/ появится из артефакта
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: run-dist
+          path: run
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+
+  deploy:
+    needs: [assemble]
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
