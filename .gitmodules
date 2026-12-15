@@ -4,3 +4,4 @@
 [submodule "run"]
 	path = run
 	url = git@github.com:ibelkov/cpp-runner.git
+	branch = main
