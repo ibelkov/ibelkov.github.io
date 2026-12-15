@@ -1,3 +1,7 @@
 [submodule "zvm"]
 	path = zvm
 	url = git@github.com:ibelkov/zasm-online.git
+[submodule "run"]
+	path = run
+	url = git@github.com:ibelkov/cpp-runner.git
+	branch = v1.0.0
