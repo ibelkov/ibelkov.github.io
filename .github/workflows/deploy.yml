@@ -43,6 +43,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Checkout static submodules
+        run: git submodule update --init --recursive zvm graph-editor
         # submodules: recursive НЕ включаем — run/ появится из артефакта
 
       - uses: actions/download-artifact@v4
