@@ -5,3 +5,6 @@
 	path = run
 	url = git@github.com:ibelkov/cpp-runner.git
 	branch = main
+[submodule "graph-editor"]
+	path = graph-editor
+	url = https://github.com/ibelkov/graph-editor.git
